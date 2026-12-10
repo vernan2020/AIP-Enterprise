@@ -15,6 +15,14 @@ import xlrd
 from aip.product.configured.readers.institutional_portfolio_master_reader import (
     InstitutionalPortfolioMasterReader,
 )
+from aip.product.configured.adapters.configured_portfolio_provider import (
+    ConfiguredPortfolioProvider,
+)
+from aip.product.configured.configuration.configured_source_config import (
+    ConfiguredSourceConfig,
+    FolderWatchSourceConfig,
+)
+from aip.product.demo.configuration.demo_config import DemoConfig
 
 
 @pytest.mark.parametrize(
@@ -84,3 +92,54 @@ def test_realistic_synthetic_xlsx_master_with_compact_numeric_maturity(tmp_path)
     by_isin = {row["isin"]: row for row in result.normalized_positions}
     assert by_isin["CR-TEST-001"]["maturity_date"] == date(2026, 11, 30)
     assert by_isin["CR-TEST-002"]["maturity_date"] is None
+
+
+@pytest.mark.parametrize("cutoff", (date(2026, 10, 31), date(2026, 11, 30)))
+def test_configured_portfolio_still_loads_synthetic_master_for_october_and_november(
+    tmp_path, cutoff
+):
+    """Exercise the actual configured portfolio reader, not just date parsing."""
+    root = tmp_path / "institutional"
+    path = (
+        root
+        / "Inversiones"
+        / str(cutoff.year)
+        / "maestro"
+        / ("octubre" if cutoff.month == 10 else "noviembre")
+        / cutoff.strftime("%d-%m-%Y.xlsx")
+    )
+    path.parent.mkdir(parents=True)
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Maestro"
+    sheet.append(["Resumen sintetico", ""])
+    sheet.append(["", ""])
+    sheet.append(
+        [
+            "ISIN",
+            "Emisor",
+            "Instrumento",
+            "Moneda",
+            "Nominal",
+            "Valor de Mercado",
+            "Valor en Libros",
+            "Fecha de Vencimiento",
+        ]
+    )
+    sheet.append(
+        ["CR-TEST-001", "EMISOR PRUEBA", "Bono", "CRC", 1000, 1010, 1005, 20271130]
+    )
+    sheet.append(
+        ["CR-TEST-002", "EMISOR PRUEBA", "Bono", "CRC", 2000, 2020, 2010, 999999999]
+    )
+    workbook.save(path)
+    config = DemoConfig(
+        execution_mode="CONFIGURED", demo_mode_enabled=False, data_cutoff_date=cutoff
+    )
+    sources = ConfiguredSourceConfig(
+        folder_watch=FolderWatchSourceConfig(enabled=True, portfolio_root=str(root))
+    )
+    result = ConfiguredPortfolioProvider(config, sources).get_portfolio()
+    assert result["valuation_date"] == cutoff.isoformat()
+    assert len(result["positions"]) == 2
+    assert all(p["market_value_crc"] > 0 for p in result["positions"])
