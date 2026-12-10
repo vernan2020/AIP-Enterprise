@@ -382,7 +382,12 @@ class InstitutionalPortfolioMasterReader:
             for cell_index in range(sheet.ncols):
                 cell = sheet.cell(row_index, cell_index)
                 if cell.ctype == xlrd.XL_CELL_DATE:
-                    values.append(xlrd.xldate_as_datetime(cell.value, sheet.book.datemode))
+                    try:
+                        values.append(xlrd.xldate_as_datetime(cell.value, sheet.book.datemode))
+                    except (ValueError, OverflowError):
+                        # An out-of-range workbook date must not stop all portfolio reads.
+                        # The affected field remains missing, never inferred or invented.
+                        values.append(None)
                 elif cell.ctype == xlrd.XL_CELL_NUMBER:
                     values.append(cell.value)
                 elif cell.ctype == xlrd.XL_CELL_BOOLEAN:
@@ -782,13 +787,26 @@ class InstitutionalPortfolioMasterReader:
         if isinstance(value, date) and not isinstance(value, datetime):
             return None if self._is_excel_sentinel_date(value) else value
         if isinstance(value, (int, float)) and not isinstance(value, bool):
-            if math.isfinite(float(value)):
-                try:
-                    parsed = datetime(1899, 12, 30) + timedelta(days=int(value))
-                    parsed_date = parsed.date()
-                    return None if self._is_excel_sentinel_date(parsed_date) else parsed_date
-                except ValueError:
+            try:
+                if not math.isfinite(float(value)):
                     return None
+                numeric = int(value)
+                # Some institutional workbooks store YYYYMMDD as a number,
+                # not as a formatted Excel date. Recognize this unambiguously.
+                if numeric == value and 10000101 <= numeric <= 99991231:
+                    parsed_date = date(
+                        numeric // 10000,
+                        (numeric // 100) % 100,
+                        numeric % 100,
+                    )
+                else:
+                    parsed_date = (
+                        datetime(1899, 12, 30) + timedelta(days=numeric)
+                    ).date()
+                return None if self._is_excel_sentinel_date(parsed_date) else parsed_date
+            except (ValueError, OverflowError):
+                # Bad serials must not abort a risk calculation for all titles.
+                return None
         text = self._stringify(value).strip()
         if not text:
             return None
