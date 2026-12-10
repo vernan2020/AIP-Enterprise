@@ -5,7 +5,7 @@ These fixtures are synthetic and contain no institutional portfolio positions.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date
 from types import SimpleNamespace
 
 import openpyxl
