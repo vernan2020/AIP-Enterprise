@@ -69,10 +69,7 @@ def test_minimal_hotfix_reuses_verified_installer_and_backs_up_local_reader(tmp_
     for name in PATCH_FILES[1:]:
         assert (preview / name).is_file()
     backup = Path(result["backup"])
-    assert (
-        (backup / PATCH_FILES[0]).read_text(encoding="utf-8")
-        == "preexisting local code\n"
-    )
+    assert (backup / PATCH_FILES[0]).read_text(encoding="utf-8") == "preexisting local code\n"
     restore = json.loads((backup / "RESTORE_MANIFEST.json").read_text(encoding="utf-8"))
     assert restore["source_sha"] == DUMMY_SHA
     assert len(restore["new_files"]) == 2
