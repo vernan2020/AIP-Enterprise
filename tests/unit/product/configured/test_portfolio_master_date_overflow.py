@@ -126,12 +126,8 @@ def test_configured_portfolio_still_loads_synthetic_master_for_october_and_novem
             "Fecha de Vencimiento",
         ]
     )
-    sheet.append(
-        ["CR-TEST-001", "EMISOR PRUEBA", "Bono", "CRC", 1000, 1010, 1005, 20271130]
-    )
-    sheet.append(
-        ["CR-TEST-002", "EMISOR PRUEBA", "Bono", "CRC", 2000, 2020, 2010, 999999999]
-    )
+    sheet.append(["CR-TEST-001", "EMISOR PRUEBA", "Bono", "CRC", 1000, 1010, 1005, 20271130])
+    sheet.append(["CR-TEST-002", "EMISOR PRUEBA", "Bono", "CRC", 2000, 2020, 2010, 999999999])
     workbook.save(path)
     config = DemoConfig(
         execution_mode="CONFIGURED", demo_mode_enabled=False, data_cutoff_date=cutoff
