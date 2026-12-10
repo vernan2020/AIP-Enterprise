@@ -134,8 +134,13 @@ def summarize(report: CutoffAudit) -> str:
 
 
 def main() -> int:
-    loader = EnvironmentLoader()
-    config = loader.load()
+    try:
+        loader = EnvironmentLoader()
+        config = loader.load()
+    except Exception as exc:
+        # Never expose private source paths from configuration exceptions.
+        print(f"ERROR: configuracion local: {type(exc).__name__}")
+        return 2
     if config.execution_mode != "CONFIGURED" or config.demo_mode_enabled:
         print("ERROR: solo se permite la modalidad CONFIGURED, sin DEMO.")
         return 2
