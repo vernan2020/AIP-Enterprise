@@ -52,9 +52,7 @@ def test_out_of_range_xls_date_cell_does_not_abort_entire_row():
             value=999999999 if col == 0 else "SYNTHETIC-ISIN",
         ),
     )
-    assert InstitutionalPortfolioMasterReader()._read_xls_sheet(sheet) == [
-        [None, "SYNTHETIC-ISIN"]
-    ]
+    assert InstitutionalPortfolioMasterReader()._read_xls_sheet(sheet) == [[None, "SYNTHETIC-ISIN"]]
 
 
 def test_realistic_synthetic_xlsx_master_with_compact_numeric_maturity(tmp_path):
@@ -64,17 +62,19 @@ def test_realistic_synthetic_xlsx_master_with_compact_numeric_maturity(tmp_path)
     sheet.append(["Resumen sintetico", ""])
     sheet.append(["", ""])
     sheet.append(
-        ["ISIN", "Emisor", "Instrumento", "Moneda", "Nominal",
-         "Valor de Mercado", "Valor en Libros", "Fecha de Vencimiento"]
+        [
+            "ISIN",
+            "Emisor",
+            "Instrumento",
+            "Moneda",
+            "Nominal",
+            "Valor de Mercado",
+            "Valor en Libros",
+            "Fecha de Vencimiento",
+        ]
     )
-    sheet.append(
-        ["CR-TEST-001", "EMISOR PRUEBA", "Bono", "CRC",
-         1000, 1010, 1005, 20261130]
-    )
-    sheet.append(
-        ["CR-TEST-002", "EMISOR PRUEBA", "Bono", "CRC",
-         2000, 2020, 2010, 999999999]
-    )
+    sheet.append(["CR-TEST-001", "EMISOR PRUEBA", "Bono", "CRC", 1000, 1010, 1005, 20261130])
+    sheet.append(["CR-TEST-002", "EMISOR PRUEBA", "Bono", "CRC", 2000, 2020, 2010, 999999999])
     path = tmp_path / "synthetic_30-11-2026.xlsx"
     workbook.save(path)
     result = InstitutionalPortfolioMasterReader().read(
