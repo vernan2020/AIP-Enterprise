@@ -12,15 +12,15 @@ import openpyxl
 import pytest
 import xlrd
 
-from aip.product.configured.readers.institutional_portfolio_master_reader import (
-    InstitutionalPortfolioMasterReader,
-)
 from aip.product.configured.adapters.configured_portfolio_provider import (
     ConfiguredPortfolioProvider,
 )
 from aip.product.configured.configuration.configured_source_config import (
     ConfiguredSourceConfig,
     FolderWatchSourceConfig,
+)
+from aip.product.configured.readers.institutional_portfolio_master_reader import (
+    InstitutionalPortfolioMasterReader,
 )
 from aip.product.demo.configuration.demo_config import DemoConfig
 
