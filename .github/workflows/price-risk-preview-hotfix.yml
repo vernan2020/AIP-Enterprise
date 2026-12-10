@@ -1,0 +1,49 @@
+name: VeR October-November PREVIEW hotfix (three files)
+
+on:
+  pull_request:
+    branches:
+      - feature/liquidity-sugef210-projected-cashflows
+    paths:
+      - "src/aip/product/configured/readers/institutional_portfolio_master_reader.py"
+      - "scripts/qa/verify_price_risk_cutoffs.py"
+      - "scripts/qa/verify_price_risk_cutoffs.cmd"
+      - "scripts/qa/build_price_risk_hotfix_preview.py"
+      - "tests/unit/qa/test_price_risk_hotfix_preview.py"
+      - ".github/workflows/price-risk-preview-hotfix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verified-preview-hotfix:
+    if: github.head_ref == 'fix/price-risk-date-overflow-20261210'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify isolated PREVIEW patch updater using synthetic files
+        run: |
+          python -m pip install pytest
+          PYTHONPATH=. python -m pytest -q tests/unit/qa/test_price_risk_hotfix_preview.py
+      - name: Build checksum-verified three-file PREVIEW ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse HEAD)"
+          mkdir -p preview-artifacts
+          PYTHONPATH=. python -m scripts.qa.build_price_risk_hotfix_preview --output "preview-artifacts/AIP-VER-PREVIEW-${SHA}.zip"
+      - name: Publish local-only PREVIEW package
+        uses: actions/upload-artifact@v4
+        with:
+          name: aip-ver-preview-hotfix-${{ github.event.pull_request.head.sha }}
+          path: |
+            preview-artifacts/*.zip
+            preview-artifacts/*.sha256
+          if-no-files-found: error
+          retention-days: 14
