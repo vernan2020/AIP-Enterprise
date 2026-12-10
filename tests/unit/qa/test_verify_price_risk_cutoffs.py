@@ -59,9 +59,7 @@ class SyntheticFactory:
                 calculated_title_count=0,
                 scenario_count=0,
             )
-        position = SimpleNamespace(
-            real_price_observations=500, synthetic_price_observations=21
-        )
+        position = SimpleNamespace(real_price_observations=500, synthetic_price_observations=21)
         return SimpleNamespace(
             portfolio_var=SimpleNamespace(positions=[position], scenario_count=500),
             required_prices=521,
