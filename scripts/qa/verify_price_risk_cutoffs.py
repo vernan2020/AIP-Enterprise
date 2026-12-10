@@ -44,7 +44,7 @@ class CutoffAudit:
 def _close(a: Decimal, b: Decimal) -> bool:
     """Reconcile aggregations within one CRC or one-billionth of exposure."""
     return abs(a - b) <= max(
-        Decimal("1"), max(abs(a), abs(b)) * Decimal("0.000000001")
+        Decimal("0.01"), max(abs(a), abs(b)) * Decimal("0.000000000001")
     )
 
 
