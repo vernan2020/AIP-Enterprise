@@ -800,9 +800,7 @@ class InstitutionalPortfolioMasterReader:
                         numeric % 100,
                     )
                 else:
-                    parsed_date = (
-                        datetime(1899, 12, 30) + timedelta(days=numeric)
-                    ).date()
+                    parsed_date = (datetime(1899, 12, 30) + timedelta(days=numeric)).date()
                 return None if self._is_excel_sentinel_date(parsed_date) else parsed_date
             except (ValueError, OverflowError):
                 # Bad serials must not abort a risk calculation for all titles.
