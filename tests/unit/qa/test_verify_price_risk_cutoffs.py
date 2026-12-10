@@ -178,7 +178,7 @@ def test_financial_reconciliation_rejects_inconsistent_metrics(mutation, code):
     elif mutation == "var_amount":
         p.portfolio_var_crc = Decimal("5")
     elif mutation == "exposure":
-        result.calculated_market_value_crc = Decimal("10001")
+        result.calculated_market_value_crc = Decimal("10010")
     elif mutation == "source_position_count":
         result.source_position_count = 2
     elif mutation == "coverage":
