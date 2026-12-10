@@ -14,6 +14,7 @@ import subprocess
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from scripts.qa.apply_preview_patch import verify_payload
 
@@ -41,7 +42,11 @@ def build(root: Path, destination: Path, *, source_sha: str) -> dict[str, object
         data = source.read_bytes()
         payload[f"payload/{name}"] = data
         manifest_files.append(
-            {"path": name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            {
+                "path": name,
+                "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
         )
 
     installer_source = root / INSTALLER
@@ -60,9 +65,9 @@ def build(root: Path, destination: Path, *, source_sha: str) -> dict[str, object
     }
     archive_files = {
         **payload,
-        "manifest.json": (
-            json.dumps(manifest, sort_keys=True, indent=2) + "\n"
-        ).encode("utf-8"),
+        "manifest.json": (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode(
+            "utf-8"
+        ),
         "INSTALAR_PREVIEW.cmd": installer_source.read_bytes(),
         "tools/apply_preview_patch.py": updater_source.read_bytes(),
         "LEEME.txt": (
@@ -86,8 +91,6 @@ def build(root: Path, destination: Path, *, source_sha: str) -> dict[str, object
             archive.writestr(entry, data, compress_type=zipfile.ZIP_DEFLATED)
 
     # Use the production patch verifier in an isolated temporary extraction.
-    from tempfile import TemporaryDirectory
-
     with TemporaryDirectory(prefix="aip-var-hotfix-") as temporary:
         extracted = Path(temporary)
         with zipfile.ZipFile(destination) as archive:
@@ -110,9 +113,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    sha = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=root, text=True
-    ).strip()
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     print(json.dumps(build(root, args.output, source_sha=sha), sort_keys=True))
 
 
